@@ -96,6 +96,18 @@ export default function Home({ routeParams }) {
                                             </Box>
 
                                             {isOwnMessage && (
+                                            <Box className="message-bubble__meta">
+                                                <span>{mensaje.viewed ===1 ? 'Viewed': 'Sent'}</span>
+                                            </Box>
+                                            )}
+
+                                            {mensaje.edited===1 && (
+                                            <Box className="message-bubble__meta">
+                                                <span>{'Edited'}</span>
+                                            </Box>
+                                            )}
+
+                                            {isOwnMessage && (
                                                 <Box className="message-bubble__actions">
                                                     {isEditing ? (
                                                         <>

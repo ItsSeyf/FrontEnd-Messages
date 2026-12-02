@@ -82,15 +82,23 @@ export function useMessages({ receiver }) {
             })
         };
 
+        const handleMessageViewed= ()=>{
+            dispatch({
+                type: 'VIEW',
+                payload: {receiver: receiverRef.current}
+            })
+        }
         socket.on('message', handleMessage);
         socket.on('message:edited', handleMessageEdited);
         socket.on('message:deleted', handleMessageDeleted);
+        socket.on('message:viewed', handleMessageViewed)
         socket.connect();
 
         return () => {
             socket.off('message', handleMessage)
             socket.off('message:edited', handleMessageEdited)
             socket.off('message:deleted', handleMessageDeleted)
+            socket.off('message:viewed', handleMessageViewed)
             socket.off('connect');
             socket.off('connect_error');
             socket.disconnect();
