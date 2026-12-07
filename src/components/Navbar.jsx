@@ -45,6 +45,15 @@ export default function Navbar() {
                 >
                     Blocked
                 </Button>
+                <Button
+                    component="a"
+                    href="/Account"
+                    className="topbar__link"
+                    aria-current={currentPath === '/Account' ? 'page' : undefined}
+                    onClick={(event) => handleNavigation(event, '/Account')}
+                >
+                    Account
+                </Button>
                 </Box>
                 <Button className="topbar__logout" onClick={handleLogout}>
                     Log out

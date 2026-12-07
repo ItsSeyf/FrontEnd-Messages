@@ -1,14 +1,19 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {resetPassword} from '../services/messages.js'
 
-export function useReset(){
+export function useReset({token}){
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState(false);
     const [mensajeError, setMensajeError] = useState('');
+
+    useEffect(() => {
+        if (!token) window.location.href = '/Login';
+    }, [token]);
     
     const reset = async (event)=>{
-        setCargando(true);
         event.preventDefault();
+        if (!token) return;
+        setCargando(true);
         const form = event.currentTarget;
         const data = new FormData(form);
         const password = data.get('password');
@@ -19,14 +24,14 @@ export function useReset(){
             setCargando(false);
             return;
         }
-        const result = await resetPassword({password});
-        if(result === 400){
+        const result = await resetPassword({password, token});
+        if(result === 400 || result?.status === 400){
             setError(true);
             setMensajeError('Invalid data. Please check your inputs.');
             setCargando(false);
             return;
         }
-        if(result === 500){
+        if(result === 500 || result?.status === 500){
             setError(true);
             setMensajeError('Server error while resetting password. Try again later.');
             setCargando(false);
@@ -37,5 +42,10 @@ export function useReset(){
         window.location.href = '/Login'
         return;
     }
-    return { cargando, error, mensajeError, reset };
+    const closeAlert = () => {
+        setError(false);
+        setMensajeError('');
+    }
+
+    return { cargando, error, mensajeError, reset, closeAlert };
 }

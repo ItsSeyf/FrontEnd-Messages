@@ -9,8 +9,27 @@ const LazyHome= lazy(()=> import('./pages/Home.jsx'))
 const LazyAgenda = lazy(()=> import('./pages/Agenda.jsx'))
 const LazyRegister= lazy(()=> import('./pages/Register.jsx'))
 const LazyBlocked = lazy(()=> import('./pages/Blocked.jsx'))
+const LazyLink = lazy(()=> import('./pages/Link.jsx'))
+const LazyReset = lazy(()=> import('./pages/Reset.jsx'))
+const LazyAccount = lazy(()=> import('./pages/Account.jsx'))
 
 const appRoutes=[
+  {
+    path: '/Link',
+    Component: LazyLink
+  },
+  {
+    path: '/Reset',
+    Component: LazyReset
+  },
+  {
+    path: '/Reset/:token',
+    Component: LazyReset
+  },
+  {
+    path: '/Account',
+    Component: LazyAccount
+  },
   {
     path: '/Login',
     Component: LazyLogin
@@ -38,6 +57,10 @@ function App() {
     <main className="app-shell">
       <Suspense fallback={null}>
         <Router routes ={appRoutes} defaultComponent={Page404}>
+          <Route path='/Link' Component={LazyLink} />
+          <Route path='/Reset' Component={LazyReset} />
+          <Route path='/Reset/:token' Component={LazyReset} />
+          <Route path='/Account' Component={LazyAccount} />
           <Route path='/Login' Component={LazyLogin} />
           <Route path='/Register' Component={LazyRegister} />
           <Route path='/Home/:receiver/:name' Component={LazyHome} />

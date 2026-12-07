@@ -61,6 +61,10 @@ export default function Login() {
                     Don’t have an account?
                     <Link to="/Register">Create one</Link>
                 </Box>
+                <Box className="auth-card__footer">
+                    Forgot your password?
+                    <Link to="/Link">Reset password</Link>
+                </Box>
                 <Dialog
                     open={error}
                     onClose={closeAlert}
