@@ -78,8 +78,21 @@ export default function Register() {
                             size="small"
                         />
                     </FormControl>
-                    <Button type="submit" variant="contained" className="primary-button" onClick={validar} fullWidth disabled="true">
-                        Disabled on test enviroment
+                    <FormControl>
+                        <FormLabel htmlFor="confirmPass">Confirm Password</FormLabel>
+                        <TextField
+                            autoComplete="new-password"
+                            name="confirmPass"
+                            required
+                            type="password"
+                            fullWidth
+                            id="confirmPass"
+                            placeholder="Confirm your password"
+                            size="small"
+                        />
+                    </FormControl>
+                    <Button type="submit" variant="contained" className="primary-button" onClick={validar} fullWidth>
+                        Register
                     </Button>
                 </Box>
                 <Box className="auth-card__footer">

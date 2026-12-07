@@ -225,7 +225,7 @@ export const editMessage = async (data)=>{
         return response.status === 500 ? 500: result;
     }catch (e){
         console.error(e);
-        return 500
+        return {status: 500}
     }
 }
 
@@ -243,7 +243,7 @@ export const deleteMessage = async (data)=>{
         return response.status === 500 ? 500 : result;
     }catch(e){
         console.error(e);
-        return 500
+        return {status: 500}
     }
 }
 
@@ -258,7 +258,12 @@ export const getResetLink = async (data)=>{
             body: JSON.stringify({ data })
         })
         const result = await response.json();
-        return response.status === 500 || response.status=== 400 ? null : result;
+        if(response.status===404){
+            return 404
+        }else if(response.status===500){
+            return 500
+        }
+        return result;
     }catch(e){
         console.error(e);
         return {status: 500}
@@ -276,7 +281,12 @@ export const resetPassword= async (data)=>{
             body: JSON.stringify({ data })
         })
         const result = await response.json();
-        return response.status === 500 || response.status=== 400 ? null : result;
+        if(response.status===400){
+            return 400
+        }else if(response.status===500){
+            return 500
+        }
+        return result;
     }catch(e){
         console.error(e);
         return {status: 500}
@@ -290,7 +300,12 @@ export const getAccountDetails = async ()=>{
             credentials: 'include'
         })
         const result = await response.json();
-        return response.status === 404 ? null : result;
+        if(response.status===404){
+            return 404
+        }else if(response.status===500){
+            return 500
+        }
+        return result;
     } catch(e){
         console.error(e);
         return {status: 500}
@@ -308,7 +323,10 @@ export const changeAccountDetails = async (data)=>{
             body: JSON.stringify({ data })
         })
         const result = await response.json();
-        return response.status === 500 ? null : result;
+        if(response.status===500){
+            return 500
+        }
+        return result;
     }catch(e){
         console.error(e);
         return {status: 500}

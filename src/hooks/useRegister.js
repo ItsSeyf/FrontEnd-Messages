@@ -10,6 +10,7 @@ export function useRegister() {
         const usuario = document.getElementById('user');
         const contra = document.getElementById('pass');
         const name = document.getElementById('name');
+        const confirm= document.getElementById('confirmPassword');
         if (name.value === undefined || name.value.length < 2) {
             setError(true);
             setErrorMessage('The name must have at least 2 characters.');
@@ -23,6 +24,11 @@ export function useRegister() {
         else if (contra.value.length < 6) {
             setError(true);
             setErrorMessage('The password must have at least 6 characters.');
+            valido = false;
+        }
+        else if (confirm.value !== contra.value) {
+            setError(true);
+            setErrorMessage('Passwords do not match.');
             valido = false;
         }
         return valido;
