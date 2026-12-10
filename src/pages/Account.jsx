@@ -19,7 +19,7 @@ import { Link as AppLink } from '../components/Link.jsx';
 import Navbar from '../components/Navbar.jsx';
 
 export default function Account() {
-    const { account, cargando, error, mensajeError, updateAccount, closeAlert } = useAccount();
+    const { account, cargando, error, mensajeError,success, updateAccount, closeAlert } = useAccount();
 
     return (
         <>
@@ -49,7 +49,7 @@ export default function Account() {
                                         name="username"
                                         required
                                         fullWidth
-                                        type="hidden"
+                                        disabled
                                         id="username"
                                         defaultValue={account.username || ''}
                                         size="small"
@@ -92,6 +92,18 @@ export default function Account() {
                                         size="small"
                                     />
                                 </FormControl>
+                                <FormControl>
+                                    <FormLabel htmlFor="confirmPassword">Confirm new password</FormLabel>
+                                    <TextField
+                                        autoComplete="new-password"
+                                        name="confirmPassword"
+                                        type="password"
+                                        fullWidth
+                                        id="confirmPassword"
+                                        placeholder="Confirm your new password"
+                                        size="small"
+                                    />
+                                </FormControl>
                                 <Button type="submit" variant="contained" className="primary-button" fullWidth disabled={cargando}>
                                     {cargando ? 'Saving changes…' : 'Save changes'}
                                 </Button>
@@ -119,6 +131,23 @@ export default function Account() {
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={closeAlert} variant="contained" color="error" autoFocus>Close</Button>
+                    </DialogActions>
+                </Dialog>
+                <Dialog
+                    open={success}
+                    onClose={closeAlert}
+                    aria-labelledby="account-success-title"
+                    aria-describedby="account-success-description"
+                >
+                    <DialogTitle id="account-success-title">Account changes saved</DialogTitle>
+                    <DialogContent>
+                        <Alert severity="success" sx={{ mt: 1 }}>
+                            <AlertTitle>Success</AlertTitle>
+                            <span id="account-success-description">Your account changes have been saved successfully.</span>
+                        </Alert>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={closeAlert} variant="contained" color="green" autoFocus>Close</Button>
                     </DialogActions>
                 </Dialog>
             </Container>

@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-const url = 'https://api.sofisticcode.com';
+const url = 'http://192.168.31.182:1234';
 
 export const registerUser = async (datos) => {
     try {
@@ -321,11 +321,14 @@ export const changeAccountDetails = async (data)=>{
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ data})
+            body: JSON.stringify(data)
         })
         const result = await response.json();
         if(response.status===500){
             return 500
+        }
+        if(response.status===401){
+            return 401
         }
         return result;
     }catch(e){
