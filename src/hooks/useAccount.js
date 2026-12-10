@@ -33,9 +33,10 @@ export function useAccount(){
         setCargando(true);
         const form = event.currentTarget;
         const data = new FormData(form);
+        const username = data.get('username');
         const name = data.get('name');
         const email = data.get('email');
-        const password = data.get('password') || undefined;
+        const password = data.get('password') || null;
         const result = await changeAccountDetails({name, email, password});
         if(result === 500 || result?.status === 500){
             setError(true);
@@ -43,7 +44,7 @@ export function useAccount(){
             setCargando(false);
             return;
         }
-        setAccount((prevAccount)=>({...prevAccount, name, email, password}));
+        setAccount({username, name, email})
         setCargando(false);
         return;
     }

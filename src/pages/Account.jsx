@@ -43,6 +43,19 @@ export default function Account() {
                         ) : account ? (
                             <Box component="form" onSubmit={updateAccount} className="form-stack">
                                 <FormControl>
+                                    <FormLabel htmlFor="username">username</FormLabel>
+                                    <TextField
+                                        autoComplete="username"
+                                        name="username"
+                                        required
+                                        fullWidth
+                                        type="hidden"
+                                        id="username"
+                                        defaultValue={account.username || ''}
+                                        size="small"
+                                    />
+                                </FormControl>
+                                <FormControl>
                                     <FormLabel htmlFor="name">Name</FormLabel>
                                     <TextField
                                         autoComplete="name"

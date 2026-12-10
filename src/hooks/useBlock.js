@@ -41,7 +41,6 @@ export function useBlock(){
             return;
         }else if (result === 401) {
             setCargando(false);
-            form.reset();
             window.location.href = '/Login'
             return
         }
