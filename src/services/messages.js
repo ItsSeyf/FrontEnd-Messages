@@ -29,11 +29,17 @@ export const loginUser = async (datos) => {
             },
             body: JSON.stringify(datos)
         })
-        console.log(response)
         if(response.status === 403){
             return 403;
         }
-        return response.status=== 404 ? 404 : 200;
+        if(response.status === 404){
+            return 404;
+        }
+        if (!response.ok) {
+            return { status: response.status };
+        }
+        const result = await response.json();
+        return { status: response.status, data: result };
     }
     catch (e) {
         console.error(e);
@@ -334,5 +340,46 @@ export const changeAccountDetails = async (data)=>{
     }catch(e){
         console.error(e);
         return {status: 500}
+    }
+}
+
+export const verify2fa = async (token)=>{
+    try{
+        const response = await fetch(`${url}/messages/verifyfa`,{
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({token})
+        })
+        if (!response.ok) {
+            return { status: response.status };
+        }
+        const result = await response.json();
+        return { status: response.status, data: result };
+    }catch(e){
+        console.error(e)
+        return 500
+    }
+}
+
+export const enable2fa = async ()=>{
+    try{
+        const response = await fetch(`${url}/messages/enable2fa`,{
+            method: 'GET',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        if (!response.ok) {
+            return { status: response.status };
+        }
+        const result = await response.json();
+        return { status: response.status, data: result };
+    }catch(e){
+        console.error(e)
+        return 500
     }
 }

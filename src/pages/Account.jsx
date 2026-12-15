@@ -19,7 +19,33 @@ import { Link as AppLink } from '../components/Link.jsx';
 import Navbar from '../components/Navbar.jsx';
 
 export default function Account() {
-    const { account, cargando, error, mensajeError,success, updateAccount, closeAlert } = useAccount();
+    const {
+        account,
+        cargando,
+        error,
+        mensajeError,
+        success,
+        updateAccount,
+        closeAlert,
+        twoFactorOpen,
+        twoFactorSetup,
+        twoFactorLoading,
+        twoFactorVerifying,
+        twoFactorError,
+        twoFactorVerified,
+        openTwoFactor,
+        verifyTwoFactor,
+        closeTwoFactor
+    } = useAccount();
+    const setupData = twoFactorSetup?.data ?? twoFactorSetup;
+    const qrCode = setupData?.qr ?? setupData?.qrCode ?? setupData?.qrcode ?? setupData?.qr_code;
+    const qrSource = typeof qrCode === 'string'
+        ? qrCode.startsWith('data:image/') || qrCode.startsWith('http')
+            ? qrCode
+            : `data:image/png;base64,${qrCode}`
+        : null;
+    const secret = setupData?.secret ?? setupData?.twoFactorSecret ?? setupData?.key;
+    const twoFactorEnabled = account?.fa === 1;
 
     return (
         <>
@@ -116,6 +142,24 @@ export default function Account() {
                         )}
                     </Box>
                 </Box>
+                <Box className="surface" sx={{ maxWidth: 640, mt: 3 }}>
+                    <Box className="surface__header">
+                        <Typography className="section-title">Two-factor authentication</Typography>
+                        <Typography className="section-caption">
+                            Add an extra layer of security to your account.
+                        </Typography>
+                    </Box>
+                    <Box className="surface__body">
+                        <Button
+                            variant="contained"
+                            className="primary-button"
+                            onClick={openTwoFactor}
+                            disabled={!account || twoFactorEnabled}
+                        >
+                            {twoFactorEnabled ? '2FA enabled' : 'Set up two-factor authentication'}
+                        </Button>
+                    </Box>
+                </Box>
                 <Dialog
                     open={error}
                     onClose={closeAlert}
@@ -148,6 +192,93 @@ export default function Account() {
                     </DialogContent>
                     <DialogActions>
                         <Button onClick={closeAlert} variant="contained" color="green" autoFocus>Close</Button>
+                    </DialogActions>
+                </Dialog>
+                <Dialog
+                    open={twoFactorOpen}
+                    onClose={closeTwoFactor}
+                    aria-labelledby="two-factor-setup-title"
+                    fullWidth
+                    maxWidth="sm"
+                >
+                    <DialogTitle id="two-factor-setup-title">Set up two-factor authentication</DialogTitle>
+                    <DialogContent>
+                        {twoFactorLoading ? (
+                            <Box className="loading-state" role="status">
+                                <CircularProgress size={20} />
+                                <span>Preparing your authenticator setup…</span>
+                            </Box>
+                        ) : twoFactorVerified ? (
+                            <Alert severity="success" sx={{ mt: 1 }}>
+                                <AlertTitle>Two-factor authentication enabled</AlertTitle>
+                                Your verification code was confirmed successfully.
+                            </Alert>
+                        ) : (
+                            <>
+                                <Typography sx={{ mb: 2 }}>
+                                    Scan this QR code with your authenticator app. If you cannot scan it, enter the secret key manually.
+                                </Typography>
+                                {qrSource && (
+                                    <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
+                                        <Box
+                                            component="img"
+                                            src={qrSource}
+                                            alt="Two-factor authentication setup QR code"
+                                            sx={{ width: 200, height: 200, objectFit: 'contain' }}
+                                        />
+                                    </Box>
+                                )}
+                                {secret && (
+                                    <Box sx={{ mb: 2 }}>
+                                        <Typography component="span" sx={{ fontWeight: 600 }}>
+                                            Secret key:{' '}
+                                        </Typography>
+                                        <Typography component="code" sx={{ overflowWrap: 'anywhere' }}>
+                                            {secret}
+                                        </Typography>
+                                    </Box>
+                                )}
+                                {twoFactorError && (
+                                    <Alert severity="error" sx={{ mb: 2 }}>{twoFactorError}</Alert>
+                                )}
+                                {setupData && (
+                                    <Box component="form" id="two-factor-setup-form" onSubmit={verifyTwoFactor}>
+                                        <FormControl fullWidth>
+                                            <FormLabel htmlFor="account-two-factor-code">Verification code</FormLabel>
+                                            <TextField
+                                                autoComplete="one-time-code"
+                                                name="code"
+                                                required
+                                                fullWidth
+                                                id="account-two-factor-code"
+                                                inputProps={{ inputMode: 'numeric', maxLength: 8 }}
+                                                size="small"
+                                                autoFocus
+                                            />
+                                        </FormControl>
+                                    </Box>
+                                )}
+                            </>
+                        )}
+                    </DialogContent>
+                    <DialogActions sx={{ px: 3, pb: 2 }}>
+                        {twoFactorVerified ? (
+                            <Button onClick={closeTwoFactor} variant="contained">Done</Button>
+                        ) : (
+                            <>
+                                <Button onClick={closeTwoFactor} disabled={twoFactorVerifying}>Cancel</Button>
+                                {setupData && (
+                                    <Button
+                                        type="submit"
+                                        form="two-factor-setup-form"
+                                        variant="contained"
+                                        disabled={twoFactorVerifying}
+                                    >
+                                        {twoFactorVerifying ? 'Verifying…' : 'Verify and enable'}
+                                    </Button>
+                                )}
+                            </>
+                        )}
                     </DialogActions>
                 </Dialog>
             </Container>

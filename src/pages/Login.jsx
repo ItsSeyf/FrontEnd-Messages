@@ -16,7 +16,18 @@ import {
 import { Link } from '../components/Link.jsx';
 
 export default function Login() {
-    const { error, errormessage, closeAlert, cargando, handleSubmit } = useLogin();
+    const {
+        error,
+        errormessage,
+        closeAlert,
+        cargando,
+        handleSubmit,
+        twoFactorRequired,
+        twoFactorLoading,
+        twoFactorError,
+        handleTwoFactorSubmit,
+        closeTwoFactor
+    } = useLogin();
 
     return (
         <Box className="auth-page">
@@ -81,6 +92,42 @@ export default function Login() {
                     <DialogActions>
                         <Button onClick={closeAlert} variant="contained" color="error" autoFocus>Close</Button>
                     </DialogActions>
+                </Dialog>
+                <Dialog
+                    open={twoFactorRequired}
+                    onClose={closeTwoFactor}
+                    aria-labelledby="two-factor-login-title"
+                >
+                    <Box component="form" onSubmit={handleTwoFactorSubmit}>
+                        <DialogTitle id="two-factor-login-title">Two-factor authentication</DialogTitle>
+                        <DialogContent>
+                            <Typography sx={{ mb: 2 }}>
+                                Enter the verification code from your authenticator app.
+                            </Typography>
+                            <FormControl fullWidth>
+                                <FormLabel htmlFor="login-two-factor-code">Verification code</FormLabel>
+                                <TextField
+                                    autoComplete="one-time-code"
+                                    name="code"
+                                    required
+                                    fullWidth
+                                    id="login-two-factor-code"
+                                    inputProps={{ inputMode: 'numeric', maxLength: 8 }}
+                                    size="small"
+                                    autoFocus
+                                />
+                            </FormControl>
+                            {twoFactorError && (
+                                <Alert severity="error" sx={{ mt: 2 }}>{twoFactorError}</Alert>
+                            )}
+                        </DialogContent>
+                        <DialogActions sx={{ px: 3, pb: 2 }}>
+                            <Button onClick={closeTwoFactor} disabled={twoFactorLoading}>Cancel</Button>
+                            <Button type="submit" variant="contained" disabled={twoFactorLoading}>
+                                {twoFactorLoading ? 'Verifying…' : 'Verify code'}
+                            </Button>
+                        </DialogActions>
+                    </Box>
                 </Dialog>
             </Box>
         </Box>

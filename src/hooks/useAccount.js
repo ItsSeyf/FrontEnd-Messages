@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
-import { getAccountDetails, changeAccountDetails } from '../services/messages.js'
+import {
+    changeAccountDetails,
+    enable2fa,
+    getAccountDetails,
+    verify2fa
+} from '../services/messages.js'
 
 export function useAccount() {
     const [account, setAccount] = useState(null);
@@ -7,6 +12,12 @@ export function useAccount() {
     const [error, setError] = useState(false);
     const [success, setSuccess] = useState(false);
     const [mensajeError, setMensajeError] = useState('');
+    const [twoFactorOpen, setTwoFactorOpen] = useState(false);
+    const [twoFactorSetup, setTwoFactorSetup] = useState(null);
+    const [twoFactorLoading, setTwoFactorLoading] = useState(false);
+    const [twoFactorVerifying, setTwoFactorVerifying] = useState(false);
+    const [twoFactorError, setTwoFactorError] = useState('');
+    const [twoFactorVerified, setTwoFactorVerified] = useState(false);
 
     useEffect(() => {
         const fetchAccount = async () => {
@@ -74,5 +85,81 @@ export function useAccount() {
         setMensajeError('');
     }
 
-    return { account, setAccount, success, cargando, error, mensajeError, updateAccount, closeAlert };
+    const openTwoFactor = async () => {
+        setTwoFactorOpen(true);
+        setTwoFactorSetup(null);
+        setTwoFactorError('');
+        setTwoFactorVerified(false);
+        setTwoFactorLoading(true);
+
+        try {
+            const result = await enable2fa();
+            if (result?.status === 401) {
+                setTwoFactorError('Your session has expired. Please log in again.');
+                return;
+            }
+            if (result?.status !== 200) {
+                setTwoFactorError('Unable to set up two-factor authentication. Try again later.');
+                return;
+            }
+            setTwoFactorSetup(result.data?.data ?? result.data);
+        } catch (setupError) {
+            console.error('Error setting up two-factor authentication:', setupError);
+            setTwoFactorError('Unable to set up two-factor authentication. Try again later.');
+        } finally {
+            setTwoFactorLoading(false);
+        }
+    };
+
+    const verifyTwoFactor = async (event) => {
+        event.preventDefault();
+        setTwoFactorVerifying(true);
+        setTwoFactorError('');
+        const token = new FormData(event.currentTarget).get('code');
+
+        try {
+            const result = await verify2fa(token);
+            if (result?.status === 200) {
+                setTwoFactorVerified(true);
+                return;
+            }
+            setTwoFactorError(
+                result?.status === 401
+                    ? 'The verification code is incorrect. Try again.'
+                    : 'Unable to verify the code. Try again later.'
+            );
+        } catch (verificationError) {
+            console.error('Error verifying two-factor code:', verificationError);
+            setTwoFactorError('Unable to verify the code. Try again later.');
+        } finally {
+            setTwoFactorVerifying(false);
+        }
+    };
+
+    const closeTwoFactor = () => {
+        setTwoFactorOpen(false);
+        setTwoFactorSetup(null);
+        setTwoFactorError('');
+        setTwoFactorVerified(false);
+    };
+
+    return {
+        account,
+        setAccount,
+        success,
+        cargando,
+        error,
+        mensajeError,
+        updateAccount,
+        closeAlert,
+        twoFactorOpen,
+        twoFactorSetup,
+        twoFactorLoading,
+        twoFactorVerifying,
+        twoFactorError,
+        twoFactorVerified,
+        openTwoFactor,
+        verifyTwoFactor,
+        closeTwoFactor
+    };
 }
