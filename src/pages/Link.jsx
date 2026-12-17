@@ -31,15 +31,14 @@ export default function LinkPage() {
                 </Typography>
                 <Box component="form" onSubmit={getLink} className="form-stack">
                     <FormControl>
-                        <FormLabel htmlFor="reset-email">Email</FormLabel>
+                        <FormLabel htmlFor="reset-email">Username</FormLabel>
                         <TextField
-                            autoComplete="email"
-                            name="email"
+                            autoComplete="username"
+                            name="username"
                             required
                             fullWidth
-                            id="reset-email"
-                            type="email"
-                            placeholder="you@example.com"
+                            id="username"
+                            placeholder="pepe123"
                             size="small"
                         />
                     </FormControl>

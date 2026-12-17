@@ -55,6 +55,9 @@ export function useMessages({ receiver }) {
                 type: 'ADD',
                 payload: mensaje
             })
+            socket.emit('chat:message',{person: mensaje.sender}, (ok)=>{
+                if(ok) console.log('Server confirmed')
+            })
         };
         const handleMessageEdited = (mensaje) => {
             if (!mensaje || mensaje.id == null) return;
@@ -85,7 +88,7 @@ export function useMessages({ receiver }) {
         const handleMessageViewed= ()=>{
             dispatch({
                 type: 'VIEW',
-                payload: {receiver: receiverRef.current}
+                payload: {receiver}
             })
         }
         socket.on('message', handleMessage);

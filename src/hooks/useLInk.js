@@ -11,14 +11,14 @@ export function useLink(){
         event.preventDefault();
         const form = event.currentTarget;
         const data = new FormData(form);
-        const username = data.get('email');
+        const username = data.get('username');
         if(!username){
             setError(true);
             setMensajeError('Please enter a valid username.');
             setCargando(false);
             return;
         }
-        const result = await getResetLink({username});
+        const result = await getResetLink(username);
         if(result === 404){
             setError(true);
             setMensajeError('No account found with that username.');

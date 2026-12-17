@@ -253,15 +253,15 @@ export const deleteMessage = async (data)=>{
     }
 }
 
-export const getResetLink = async (data)=>{
+export const getResetLink = async (username)=>{
     try{
         const response = await fetch(`${url}/messages/reset`,{
-            method: 'GET',
+            method: 'POST',
             credentials: 'include',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ data })
+            body: JSON.stringify({ username })
         })
         const result = await response.json();
         if(response.status===404){
@@ -279,7 +279,7 @@ export const getResetLink = async (data)=>{
 export const resetPassword= async (data)=>{
     try{
         const {password}= data
-        const response = await fetch(`${url}/messages/reset?token=${data.token}`,{
+        const response = await fetch(`${url}/messages/resetpassword?token=${data.token}`,{
             method: 'POST',
             credentials: 'include',
             headers: {

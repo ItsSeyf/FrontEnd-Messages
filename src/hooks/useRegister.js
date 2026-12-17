@@ -5,12 +5,16 @@ export function useRegister() {
     const [error, setError] = useState(false);
     const [errormessage, setErrorMessage] = useState('');
     const [cargando, setCargando] = useState(false);
+    const usernamevalid = (username) => {
+        if (typeof username !== "string") return false;
+        return /^\w{2,20}$/.test(username);
+    }
     const validar = () => {
         let valido = true;
         const usuario = document.getElementById('user');
         const contra = document.getElementById('pass');
         const name = document.getElementById('name');
-        const confirm= document.getElementById('confirmPassword');
+        const confirm = document.getElementById('confirmPassword');
         if (name.value === undefined || name.value.length < 2) {
             setError(true);
             setErrorMessage('The name must have at least 2 characters.');
@@ -30,6 +34,10 @@ export function useRegister() {
             setError(true);
             setErrorMessage('Passwords do not match.');
             valido = false;
+        } else if (!usernamevalid(usuario)) {
+            setError(true);
+            setErrorMessage('The username can only contains numbers and letters');
+            valido = false;
         }
         return valido;
     }
@@ -44,7 +52,7 @@ export function useRegister() {
         const form = event.currentTarget;
         const data = new FormData(form);
         const username = data.get('user')
-        const password  = data.get('pass')
+        const password = data.get('pass')
         const name = data.get('name')
         const email = data.get('email')
         try {
@@ -68,9 +76,9 @@ export function useRegister() {
             console.error('Error en la solicitud:', error)
         }
     }
-    const closeAlert = ()=>{
+    const closeAlert = () => {
         setError(false);
         setErrorMessage('');
     }
-    return {error,closeAlert, errormessage, cargando, validar, handleSubmit}
+    return { error, closeAlert, errormessage, cargando, validar, handleSubmit }
 }
