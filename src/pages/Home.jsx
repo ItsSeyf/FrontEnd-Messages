@@ -33,7 +33,7 @@ function formatMessageTimestamp(value) {
 }
 
 export default function Home({ routeParams }) {
-    const { cargando, error, mensajeError, state, handleSubmit, closeAlert, editmessage, deletemessage } = useMessages(routeParams);
+    const { cargando, error, mensajeError, state, maxlength, calculatelength, handleSubmit, closeAlert, editmessage, deletemessage } = useMessages(routeParams);
     const [editingMessageId, setEditingMessageId] = useState(null);
     const [editedMessage, setEditedMessage] = useState('');
     const initials = (routeParams.name || routeParams.receiver || '?')
@@ -96,15 +96,15 @@ export default function Home({ routeParams }) {
                                             </Box>
 
                                             {isOwnMessage && (
-                                            <Box className="message-bubble__meta">
-                                                <span>{mensaje.viewed ===1 ? 'Viewed': 'Sent'}</span>
-                                            </Box>
+                                                <Box className="message-bubble__meta">
+                                                    <span>{mensaje.viewed === 1 ? 'Viewed' : 'Sent'}</span>
+                                                </Box>
                                             )}
 
-                                            {mensaje.edited===1 && (
-                                            <Box className="message-bubble__meta">
-                                                <span>{'Edited'}</span>
-                                            </Box>
+                                            {mensaje.edited === 1 && (
+                                                <Box className="message-bubble__meta">
+                                                    <span>{'Edited'}</span>
+                                                </Box>
                                             )}
 
                                             {isOwnMessage && (
@@ -144,7 +144,7 @@ export default function Home({ routeParams }) {
                                                             </Button>
                                                             <Button
                                                                 className="danger-button"
-                                                                onClick={() => deletemessage({id: mensaje.id, receiver: routeParams.receiver})}
+                                                                onClick={() => deletemessage({ id: mensaje.id, receiver: routeParams.receiver })}
                                                                 disabled={cargando}
                                                             >
                                                                 Delete
@@ -181,8 +181,15 @@ export default function Home({ routeParams }) {
                                 maxRows={5}
                                 required
                                 disabled={cargando}
+                                onChange={(event) => calculatelength(event.target.value)}
                                 inputProps={{ 'aria-label': 'Write a message' }}
+                                slotProps={{
+                                    htmlInput: { maxLength: 700 },
+                                }}
                             />
+                            <Typography component={'span'} sx={{color: '#64748b'}}>
+                                Remaining characters: {maxlength}
+                            </Typography>
                             <TextField
                                 id="receptor"
                                 name="receptor"

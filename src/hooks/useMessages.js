@@ -8,6 +8,7 @@ export function useMessages({ receiver }) {
     const [cargando, setCargando] = useState(false);
     const [error, setError] = useState(false);
     const [mensajeError, setMensajeError] = useState('');
+    const [maxlength, setMaxlength] =useState(700);
     const receiverRef = useRef(receiver);
     receiverRef.current = receiver;
     const messagesRef = useRef(state);
@@ -110,6 +111,10 @@ export function useMessages({ receiver }) {
     useEffect(() => {
         setCargando(false)
     }, [state])
+    const calculatelength=(message)=>{
+        const length = 700-message.length
+        setMaxlength(length);
+    }
     const handleSubmit = async (event) => {
         setCargando(true);
         event.preventDefault();
@@ -118,6 +123,12 @@ export function useMessages({ receiver }) {
         const messages = data.get('mensaje')
         const receiver = data.get('receptor')
         const created_at = new Date().toISOString()
+        if(messages.length>700){
+            setCargando(false);
+            setError(true);
+            setMensajeError("The message is too large")
+            return;
+        }
         const respuesta = await sendMessage({ receiver, messages, created_at });
         if (respuesta === 500) {
             setCargando(false);
@@ -181,5 +192,5 @@ export function useMessages({ receiver }) {
         setMensajeError('');
     }
 
-    return { cargando, error, mensajeError, state, editmessage, deletemessage, handleSubmit, closeAlert }
+    return { cargando, error, mensajeError,calculatelength,maxlength, state, editmessage, deletemessage, handleSubmit, closeAlert }
 }

@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-const url = 'https://api.sofisticcode.com';
+const url = 'http://192.168.31.182:1234';
 
 export const registerUser = async (datos) => {
     try {

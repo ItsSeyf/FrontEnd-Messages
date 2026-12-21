@@ -14,7 +14,7 @@ export function useRegister() {
         const usuario = document.getElementById('user');
         const contra = document.getElementById('pass');
         const name = document.getElementById('name');
-        const confirm = document.getElementById('confirmPassword');
+        const confirm = document.getElementById('confirmPass');
         if (name.value === undefined || name.value.length < 2) {
             setError(true);
             setErrorMessage('The name must have at least 2 characters.');
@@ -34,7 +34,7 @@ export function useRegister() {
             setError(true);
             setErrorMessage('Passwords do not match.');
             valido = false;
-        } else if (!usernamevalid(usuario)) {
+        } else if (!usernamevalid(usuario.value)) {
             setError(true);
             setErrorMessage('The username can only contains numbers and letters');
             valido = false;
