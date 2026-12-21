@@ -35,7 +35,9 @@ export default function Account() {
         twoFactorVerified,
         openTwoFactor,
         verifyTwoFactor,
-        closeTwoFactor
+        closeTwoFactor,
+        deletewarning, setDeletewarning,
+        deletetwo
     } = useAccount();
     const setupData = twoFactorSetup?.data ?? twoFactorSetup;
     const qrCode = setupData?.qr ?? setupData?.qrCode ?? setupData?.qrcode ?? setupData?.qr_code;
@@ -149,14 +151,15 @@ export default function Account() {
                             Add an extra layer of security to your account.
                         </Typography>
                     </Box>
-                    <Box className="surface__body">
+                    <Box className= "surface__body">
                         <Button
                             variant="contained"
-                            className="primary-button"
-                            onClick={openTwoFactor}
-                            disabled={!account || twoFactorEnabled}
+                            className={!twoFactorEnabled && 'primary-button'}
+                            sx={twoFactorEnabled && {backgroundColor: '#dc2626', color: '#f8fafc'}}
+                            onClick={!twoFactorEnabled? openTwoFactor: ()=>setDeletewarning(true)}
+                            disabled={!account}
                         >
-                            {twoFactorEnabled ? '2FA enabled' : 'Set up two-factor authentication'}
+                            {twoFactorEnabled ? 'Delete 2FA' : 'Set up two-factor authentication'}
                         </Button>
                     </Box>
                 </Box>
@@ -194,6 +197,30 @@ export default function Account() {
                         <Button onClick={closeAlert} variant="contained" color="green" autoFocus>Close</Button>
                     </DialogActions>
                 </Dialog>
+                 <Dialog
+                    open={deletewarning}
+                    onClose={()=>setDeletewarning(false)}
+                    aria-labelledby="account-error-title"
+                    aria-describedby="account-error-description"
+                >
+                    <DialogTitle id="account-error-title">Do you wan't to delete your 2FA?</DialogTitle>
+                    <DialogContent>
+                        <Alert severity="error" sx={{ mt: 1 }}>
+                            <AlertTitle>Are you sure?</AlertTitle>
+                            <span id="account-error-description">Select Yes or No</span>
+                        </Alert>
+                    </DialogContent>
+                    <DialogActions>
+                        <Button onClick={deletetwo} variant="contained" color="green" autoFocus>Yes</Button>
+                        <Button onClick={()=>setDeletewarning(false)} variant="contained" color="error" autoFocus>No</Button>
+                    </DialogActions>
+                </Dialog>
+                <Dialog
+                    open={success}
+                    onClose={closeAlert}
+                    aria-labelledby="account-success-title"
+                    aria-describedby="account-success-description"
+                ></Dialog>
                 <Dialog
                     open={twoFactorOpen}
                     onClose={closeTwoFactor}

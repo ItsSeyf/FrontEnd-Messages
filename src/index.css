@@ -610,7 +610,6 @@ a {
 .MuiAlert-root {
   border-radius: 10px !important;
 }
-
 @media (max-width: 700px) {
   .topbar__toolbar.MuiToolbar-root {
     min-height: 58px;

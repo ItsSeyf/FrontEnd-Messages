@@ -3,7 +3,8 @@ import {
     changeAccountDetails,
     enable2fa,
     getAccountDetails,
-    verify2fa
+    verify2fa,
+    delete2fa
 } from '../services/messages.js'
 
 export function useAccount() {
@@ -18,6 +19,7 @@ export function useAccount() {
     const [twoFactorVerifying, setTwoFactorVerifying] = useState(false);
     const [twoFactorError, setTwoFactorError] = useState('');
     const [twoFactorVerified, setTwoFactorVerified] = useState(false);
+    const [deletewarning, setDeletewarning]=useState(false);
 
     useEffect(() => {
         const fetchAccount = async () => {
@@ -110,6 +112,18 @@ export function useAccount() {
             setTwoFactorLoading(false);
         }
     };
+    const deletetwo=async ()=>{
+        setCargando(true);
+        const result= await delete2fa();
+        if(result===500){
+            setError(true);
+            setCargando(false);
+            setMensajeError('Error while deleting your 2FA. Try again later.')
+        }
+        setAccount((prev)=>({...prev, fa: 0}))
+        setDeletewarning(false);
+        setCargando(false);
+    }
 
     const verifyTwoFactor = async (event) => {
         event.preventDefault();
@@ -120,6 +134,7 @@ export function useAccount() {
         try {
             const result = await verify2fa(token);
             if (result?.status === 200) {
+                setAccount((prev)=>({...prev, fa: 1}))
                 setTwoFactorVerified(true);
                 return;
             }
@@ -148,12 +163,14 @@ export function useAccount() {
         setAccount,
         success,
         cargando,
+        deletewarning, setDeletewarning,
         error,
         mensajeError,
         updateAccount,
         closeAlert,
         twoFactorOpen,
         twoFactorSetup,
+        deletetwo,
         twoFactorLoading,
         twoFactorVerifying,
         twoFactorError,

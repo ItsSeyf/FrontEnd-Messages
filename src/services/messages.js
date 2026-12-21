@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-const url = 'https://api.sofisticcode.com';
+const url = 'http://192.168.31.182:1234';
 
 export const registerUser = async (datos) => {
     try {
@@ -380,6 +380,25 @@ export const enable2fa = async ()=>{
         return { status: response.status, data: result };
     }catch(e){
         console.error(e)
+        return 500
+    }
+}
+
+export const delete2fa =async()=>{
+    try{
+        const response = await fetch(`${url}/messages/delete2fa`,{
+            method: 'DELETE',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        if (!response.ok) {
+            return 500;
+        }
+        return 200;
+    }catch(e){
+        console.error(e);
         return 500
     }
 }
