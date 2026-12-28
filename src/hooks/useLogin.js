@@ -71,7 +71,7 @@ export function useLogin() {
             }
             setTwoFactorError(
                 result?.status === 401
-                    ? 'The verification code is incorrect. Try again.'
+                    ? 'The verification code is incorrect. Try again. If you lost the access to your autentication app, contact the support team: contacto@sofisticcode.com'
                     : 'Unable to verify the code. Try again later.'
             );
         } catch (verificationError) {
